@@ -5,7 +5,7 @@
 
     "ReplicatedStorage": {
       "LE": {
-        "$path": "src/LE"
+        "$path": "LE"
       }
     }
   }

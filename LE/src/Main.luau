@@ -1,39 +1,12 @@
 local Dependencies = script.Parent.Parent.Dependencies
-
-
-local function findModule(instance: Instance, name: string): ModuleScript | number
-    for _, child in instance:GetChildren() do
-        if child:IsA("ModuleScript") and child.Name == name then
-            return child
-        end
-    end
-    return 1
-end
-
-local lockFolder = {
-    "src",
-    "Libs",
-    "Packages"
-}
+local Modules = script.Parent.Parent.Modules
+local Utils = require "./Utils"
 
 local Main = {}
 
 Main.Handler = {}
 type Handler = typeof(Main.Handler)
 
---[=[
-    exemple:
-    ``lua
-        LE.Handler:Check("Test", function()
-            return LE.array:forEach(arr, function(index: number, value: any)
-                print("index: " .. tostring(index) .. " Value: " .. tostring(value))
-            end)
-        end)
-    ```
-
-    if unexpected problem then it will be return 1
-    if 1 then output warning!
-]=]
 function Main.Handler.Check(self: Handler, TaskName: string, callback: () -> number | any)
     local ran = callback()
     if typeof(ran) ~= "number" then return end
@@ -45,14 +18,14 @@ end
 Main.array = {} :: Arr
 type Arr = typeof(Main.array)
 
-function Main.array.forEach(self: Arr, Array: { any } , callback: (index: string | number | nil | boolean, value: any) -> ()): number
+function Main.array.forEach(self: Arr, Array: { any } , callback: (value: any) -> ()): number
     if typeof(Array) ~= "table" then
         warn(`Expected forEach to be called with a table, got {typeof(Array)}`)
         return 1
     end
 
-    for i, v in Array do
-        callback(i, v)
+    for _, v in Array do
+        callback(v)
     end
     return 0
 end
@@ -136,7 +109,7 @@ function Main.dependency.import(self: dependency, path: string): number | any
 
 
     if PathLength == 2 then
-        if Main.array:find(lockFolder, Main.array:get(split, 1)) == 0 then
+        if Main.array:find(Utils.LockInstances, Main.array:get(split, 1)) == 0 then
             warn(`Cannot import from locked folder: {Main.array:get(split, 1)} in dependency: {DependencyName} in path: {path}`)
             return 1
         end
@@ -170,6 +143,27 @@ function Main.dependency.import(self: dependency, path: string): number | any
         warn(`Invalid path: {path}. Path should be in the format "DependencyName/ChildName" or "DependencyName"`)
         return 1
     end
+end
+
+Main.Modules = {}
+type ModulesM = typeof(Main.Modules)
+
+function Main.Modules.init(self: ModulesM)
+    return {
+        IsModule = true
+    }
+end
+
+function Main.Modules.req(self: ModulesM, Path: string): any
+    if not Modules:FindFirstChild(Path) then
+        warn(`Module not found: {Path} in Modules folder`)
+        return
+    end
+    local Result = require(Modules:FindFirstChild(Path))
+    if typeof(Result) == "table" and Result.IsModule then
+        return Result
+    end
+    return
 end
 
 return Main
