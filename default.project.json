@@ -1,0 +1,12 @@
+{
+  "name": "LE",
+  "tree": {
+    "$className": "DataModel",
+
+    "ReplicatedStorage": {
+      "LE": {
+        "$path": "src/LE"
+      }
+    }
+  }
+}
